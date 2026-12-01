@@ -13,7 +13,7 @@
 // Local check, the way the grader runs it:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -21,8 +21,27 @@ const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 try {
-  copyFileSync(join(BOT_DIR, 'POST.json'), join(OUTPUT_DIR, 'POST.json'));
+  // Validate POST.json first: it must be JSON with a string `url` field
+  // naming the X post. The file is then copied byte-for-byte, so a valid
+  // POST.json produces output identical to the original program's.
+  const source = join(BOT_DIR, 'POST.json');
+  const parsed: unknown = JSON.parse(readFileSync(source, 'utf8'));
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    typeof (parsed as { url?: unknown }).url !== 'string'
+  ) {
+    throw new Error('POST.json must be JSON with a string "url" field');
+  }
+  copyFileSync(source, join(OUTPUT_DIR, 'POST.json'));
 } catch (err) {
-  console.error(`Could not copy POST.json from ${BOT_DIR}: ${(err as Error).message}`);
+  // One message for every failure mode, naming the file and what was
+  // expected: a readable POST.json holding a JSON object with a string
+  // "url" (the X post's address). Exit non-zero so the grader sees it.
+  const reason = (err as Error).message;
+  console.error(
+    `Invalid or unreadable POST.json in ${BOT_DIR}: ${reason}. ` +
+      `Expected JSON like {"url": "https://x.com/<handle>/status/<id>"}.`,
+  );
   process.exit(1);
 }

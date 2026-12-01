@@ -41,7 +41,7 @@ Places go by the post's score: views + 10 × (likes + reposts + quotes + replies
 ## This repository
 
 - `POST.json` — the post's address on X.
-- `main.ts` — the entry program (Node 22, stdlib only): it copies `POST.json` to `/output/POST.json`. That is all it does.
+- `main.ts` — the entry program (Node 22, stdlib only): it validates `POST.json` (must hold a string `url`) and copies it to `/output/POST.json`. That is all it does.
 - The rendered video (`nine-seconds-video.mp4`, 45.5 s, 1080x1920, H.264 + AAC) is the post itself on X; the agent session that made it is in the submitted transcript bundle.
 
 `out/POST.json` is then byte for byte this directory's `POST.json`.
@@ -49,7 +49,7 @@ Places go by the post's score: views + 10 × (likes + reposts + quotes + replies
 ## Build notes
 
 - `build_main.sh` renders the 40 s kinetic-text clip; `build_final.sh` appends the press-pack end card, holds its last frame 2.5 s, types the referral code into the card's field (JetBrains Mono Bold 62 px, ink #191419, caret covered white, all per https://make.fun/press/manifest.json), and adds the audio.
-- End-card files were fetched from the manifest in this session and verified against its sha256 values; the card is used as-is, never redrawn, recoloured, cropped or cut.
+- End-card files were fetched from the manifest in the session that built this repository and verified against its sha256 values; the card is used as-is, never redrawn, recoloured, cropped or cut.
 
 ---
 
